@@ -1,11 +1,19 @@
+# Claude Code worktrees and local state
+.claude/worktrees/
+.claude/settings.local.json
+
+# VS Code: share tasks/settings/extensions, ignore everything else
+.vscode/*
+!.vscode/tasks.json
+!.vscode/settings.json
+!.vscode/extensions.json
+
 .obsidian/
 ardupilot/
 ardupilot_gazebo/
 venv/
 .venv/
 
-# C++ vendored single-headers (downloaded, not submoduled)
-cicada/third_party/json.hpp
 
 # C++ build output
 build/
@@ -182,5 +190,4 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
 
-/.vscode
 /diagrams

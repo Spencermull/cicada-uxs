@@ -1,0 +1,68 @@
+{
+    // Runs the Makefile targets inside WSL2.
+    // Windows VS Code: each task calls `wsl make <target>`.
+    // VS Code opened inside WSL (WSL extension): each task calls `make <target>` directly.
+    // Ctrl+Shift+B = build, or Terminal > Run Task... for the others.
+    "version": "2.0.0",
+    "options": {
+        "cwd": "${workspaceFolder}"
+    },
+    "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+    },
+    "tasks": [
+        {
+            "label": "cicada: build",
+            "type": "process",
+            "command": "make",
+            "args": ["build"],
+            "windows": { "command": "wsl", "args": ["--cd", "${workspaceFolder}", "make", "build"] },
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "cicada: test",
+            "type": "process",
+            "command": "make",
+            "args": ["test"],
+            "windows": { "command": "wsl", "args": ["--cd", "${workspaceFolder}", "make", "test"] },
+            "group": { "kind": "test", "isDefault": true },
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "cicada: valgrind",
+            "type": "process",
+            "command": "make",
+            "args": ["valgrind"],
+            "windows": { "command": "wsl", "args": ["--cd", "${workspaceFolder}", "make", "valgrind"] },
+            "group": "test",
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "cicada: run",
+            "type": "process",
+            "command": "make",
+            "args": ["run"],
+            "windows": { "command": "wsl", "args": ["--cd", "${workspaceFolder}", "make", "run"] },
+            "problemMatcher": []
+        },
+        {
+            "label": "cicada: clean",
+            "type": "process",
+            "command": "make",
+            "args": ["clean"],
+            "windows": { "command": "wsl", "args": ["--cd", "${workspaceFolder}", "make", "clean"] },
+            "problemMatcher": []
+        },
+        {
+            "label": "cicada: install build deps",
+            "type": "process",
+            "command": "make",
+            "args": ["deps"],
+            "windows": { "command": "wsl", "args": ["--cd", "${workspaceFolder}", "make", "deps"] },
+            "problemMatcher": []
+        }
+    ]
+}

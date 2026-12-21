@@ -1,3 +1,12 @@
 {
-    "cmake.sourceDirectory": "C:/Users/spenc/Documents/Vault/01-projects/cicada-uxs/cicada"
+    // Portable paths only: this file is shared through git.
+    "cmake.sourceDirectory": "${workspaceFolder}/cicada",
+    "cmake.buildDirectory": "${workspaceFolder}/build/cicada",
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/build/cicada/compile_commands.json",
+    "C_Cpp.default.cppStandard": "c++23",
+    "files.eol": "\n",
+    "files.exclude": {
+        "**/build": true,
+        "**/__pycache__": true
+    }
 }
