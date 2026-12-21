@@ -36,22 +36,33 @@ FetchContent_Declare(nlohmann_json
 )
 FetchContent_MakeAvailable(nlohmann_json)
 
-# ── cicada_core: headers + dependencies, shared by the app and the tests ──
-add_library(cicada_core INTERFACE)
-target_include_directories(cicada_core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_include_directories(cicada_core SYSTEM INTERFACE   # SYSTEM: no warnings from vendored code
-    ${MAVLINK_INCLUDE_DIR}
-    ${CPPZMQ_INCLUDE_DIR}
-)
-target_link_libraries(cicada_core INTERFACE
-    PkgConfig::ZeroMQ
-    nlohmann_json::nlohmann_json
-    Threads::Threads
-)
-
 # warnings for our own code only
 add_library(cicada_warnings INTERFACE)
 target_compile_options(cicada_warnings INTERFACE -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
+
+# ── cicada_core: everything except main(), shared by the app and the tests ──
+# Declarations in include/cicada/*.hpp, implementations in src/*.cpp.
+add_library(cicada_core STATIC
+    src/udp_socket.cpp
+    src/mavlink_parser.cpp
+    src/telemetry_store.cpp
+    src/command_receiver.cpp
+    src/watchdog.cpp
+    src/zmq_bridge.cpp
+)
+target_include_directories(cicada_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(cicada_core SYSTEM PUBLIC   # SYSTEM: no warnings from vendored code
+    ${MAVLINK_INCLUDE_DIR}
+    ${CPPZMQ_INCLUDE_DIR}
+)
+target_link_libraries(cicada_core
+    PUBLIC
+        PkgConfig::ZeroMQ
+        nlohmann_json::nlohmann_json
+        Threads::Threads
+    PRIVATE
+        cicada_warnings
+)
 
 # ── Executable ───────────────────────────────────────────────
 add_executable(cicada src/main.cpp)

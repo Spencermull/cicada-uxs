@@ -2,10 +2,15 @@
 
 #include <gtest/gtest.h>
 
+#include <arpa/inet.h> // the test's own sender socket
+#include <sys/socket.h>
+#include <unistd.h>
+
 #include <array>
 #include <chrono>
 #include <cstring>
 #include <string>
+#include <system_error>
 #include <utility>
 
 using namespace std::chrono_literals;
