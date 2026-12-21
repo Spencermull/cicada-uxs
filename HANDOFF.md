@@ -19,7 +19,9 @@ Phases, build commands and decision log: `status.md`. Design and its reasons: `d
    make valgrind
    ```
    Expected: 12/12 tests pass, valgrind "ERROR SUMMARY: 0 errors", no warnings from project code.
-4. Simulator (optional, 15–20 min, sudo): `make install`, then `make gazebo`, `make sitl`, `make fly` in three terminals.
+4. Simulator (optional, 15–20 min, sudo): `make install` installs into `~/.cicada-uxs` (override with `CICADA_SIM_HOME`),
+   then `make gazebo`, `make sitl`, `make fly` in three terminals. Expected: the demo arms (after ArduPilot's warm-up),
+   takes off to 10 m, flies a square and lands.
 5. Python backend secrets: copy `.env.example` to `.env` and fill in values.
 6. VS Code: open the repo folder; Ctrl+Shift+B builds through WSL. For full C++ IntelliSense use the WSL extension
    (*Reopen Folder in WSL*).
@@ -35,12 +37,12 @@ Branch `worktree-infra-fix` (worktree at `.claude/worktrees/infra-fix`), not yet
 - cicada: POSIX `UdpSocket` (multicast join, shared port, move-only, timeout), per-parser MAVLink framing state,
   CMake with FetchContent, 12 GoogleTest tests, valgrind target.
 
-**Not done yet:** full `make install` run (task-009), latency baseline (task-011), cicada telemetry decode, send path
+**Not done yet:** libportaudio2 (task-027), backend arming hang (task-028), latency baseline (task-011), cicada telemetry decode, send path
 and geofence (task-012..014), voice redesign (task-015..019), frontend wiring (task-021), CI (task-022).
 
 ## Next
 1. Commit and merge the infra branch.
-2. task-009: run `make install` in WSL2 and fly the demo.
+2. task-027 / task-028: libportaudio2, then fix the backend's arming hang.
 3. task-011: latency baseline before any optimization.
 4. task-010: decide the pymavlink replacement plan and ZeroMQ contract, then task-012 / task-013.
 

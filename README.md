@@ -62,13 +62,15 @@ For full C++ IntelliSense (Linux headers such as `<sys/socket.h>`), use the reco
 ### Run the simulation
 
 ```bash
-make install     # once, 15–20 min: ArduPilot SITL, Gazebo Harmonic, Python venv
+make install     # once, 15–20 min: ArduPilot SITL, Gazebo Harmonic, Python venv (into ~/.cicada-uxs)
 
 make gazebo      # terminal 1 (or: make gazebo-headless, no 3D window)
 make sitl        # terminal 2: wait for "EKF3 IMU0 is using GPS"
-make fly         # terminal 3: demo flight
+make fly         # terminal 3: demo flight (retries arming until ArduPilot's pre-arm checks pass)
 make app         # or: the backend on http://localhost:5000
 ```
+
+The heavy simulator files (ArduPilot, the Gazebo plugin, the venv; several GB) live in `~/.cicada-uxs` inside WSL, not in the repo folder, so the repo can stay on a Windows drive or OneDrive. Override with `CICADA_SIM_HOME=/some/path`. The second drone's model (Bravo) is generated there from the installed Alpha model by `scripts/make_bravo_model.sh`.
 
 ## Configuration
 
