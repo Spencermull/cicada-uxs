@@ -41,11 +41,31 @@ def set_mode(mav, mode_name):
     print(f"  Mode → {mode_name}")
 
 
-def arm(mav):
+def arm(mav, timeout=180):
+    """Arm, retrying until ArduPilot's pre-arm checks pass.
+
+    Right after SITL starts, the EKF needs a minute or two to settle and arming is
+    refused. Sending the command once and waiting would hang forever, so retry and
+    print ArduPilot's reasons.
+    """
     print("-- Arming")
-    mav.arducopter_arm()
-    mav.motors_armed_wait()
-    print("  Armed!")
+    deadline = time.time() + timeout
+    last_reason = None
+    while time.time() < deadline:
+        mav.arducopter_arm()
+        retry_at = time.time() + 3
+        while time.time() < retry_at:
+            msg = mav.recv_match(type=["HEARTBEAT", "STATUSTEXT"], blocking=True, timeout=1)
+            if msg is None:
+                continue
+            if msg.get_type() == "STATUSTEXT":
+                if msg.text != last_reason and ("PreArm" in msg.text or "Arm" in msg.text):
+                    print(f"  {msg.text}")
+                    last_reason = msg.text
+            elif msg.get_srcSystem() == mav.target_system and mav.motors_armed():
+                print("  Armed!")
+                return
+    raise TimeoutError(f"could not arm within {timeout}s (last reason: {last_reason})")
 
 
 def takeoff(mav, alt=10):
