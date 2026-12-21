@@ -2,7 +2,7 @@
 example_voice.py — shows how another backend module calls voice_input.
 
 Run:
-    python example_voice.py
+    python -m voice_input.example_voice     (from the repo root)
 """
 """
 For testing purposes specifically

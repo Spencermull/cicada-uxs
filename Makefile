@@ -1,41 +1,99 @@
-.PHONY: install gazebo sitl sitl-rover fly rover telemetry score clean
+# cicada-uxs — run every target inside Ubuntu (native or WSL2).
+# From Windows:  wsl make build   (or use the VS Code tasks: Ctrl+Shift+B)
 
-# ── Setup ────────────────────────────────────────────────────
+ifeq ($(OS),Windows_NT)
+$(error This Makefile runs inside WSL2/Linux. From Windows use:  wsl make $(MAKECMDGOALS))
+endif
 
-install:
-	chmod +x install.sh launch_gz.sh launch_sitl.sh
-	./install.sh
+.DEFAULT_GOAL := help
+MAKEFLAGS += --no-print-directory
+
+# ── cicada (C++) settings ────────────────────────────────────
+CICADA_DIR  := cicada
+BUILD_DIR   ?= build/cicada
+BUILD_TYPE  ?= Debug
+JOBS        ?= $(shell nproc)
+SUBMODULE_MARKER := $(CICADA_DIR)/third_party/mavlink/ardupilotmega/mavlink.h
+
+VALGRIND_FLAGS := --leak-check=full --show-leak-kinds=definite,indirect \
+                  --track-origins=yes --error-exitcode=1
+
+.PHONY: help deps configure build test valgrind run clean rebuild \
+        install gazebo gazebo-headless sitl sitl-bravo sitl-rover \
+        fly rover telemetry app score clean-sim
+
+help: ## Show this help
+	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+# ── cicada: build and test ───────────────────────────────────
+
+deps: ## Install the C++ toolchain (g++, cmake, libzmq, valgrind)
+	scripts/setup_dev.sh
+
+$(SUBMODULE_MARKER):
+	git submodule update --init --recursive
+
+configure: $(SUBMODULE_MARKER) ## Configure the CMake build
+	cmake -S $(CICADA_DIR) -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) \
+	      -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+build: configure ## Build cicada and its tests
+	cmake --build $(BUILD_DIR) -j $(JOBS)
+
+test: build ## Run the unit tests (GoogleTest)
+	ctest --test-dir $(BUILD_DIR) --output-on-failure
+
+valgrind: build ## Run the unit tests under valgrind memcheck
+	valgrind $(VALGRIND_FLAGS) $(BUILD_DIR)/tests/cicada_tests
+
+run: build ## Run the cicada executable
+	$(BUILD_DIR)/cicada
+
+clean: ## Delete the cicada build directory
+	rm -rf $(BUILD_DIR)
+
+rebuild: clean build ## Clean, then build
+
+# ── Simulation setup ─────────────────────────────────────────
+
+install: ## Install ArduPilot SITL, Gazebo and the Python venv
+	scripts/install.sh
 
 # ── Launch (each in its own terminal) ────────────────────────
 
-gazebo:
-	./launch_gz.sh
+gazebo: ## Terminal 1: Gazebo with the compound world
+	scripts/launch_gz.sh
 
-sitl:
-	./launch_sitl.sh copter
+gazebo-headless: ## Gazebo server only, no 3D window (saves CPU)
+	GZ_HEADLESS=1 scripts/launch_gz.sh
 
-sitl-rover:
-	./launch_sitl.sh rover
+sitl: ## Terminal 2: ArduCopter SITL, instance 0 (Alpha)
+	scripts/launch_sitl.sh copter 0
 
-# ── Challenge ────────────────────────────────────────────────
+sitl-bravo: ## ArduCopter SITL, instance 1 (Bravo)
+	scripts/launch_sitl.sh copter 1
 
-score:
+sitl-rover: ## ArduRover SITL
+	scripts/launch_sitl.sh rover
+
+# ── Python apps (third terminal) ─────────────────────────────
+
+fly: ## Demo flight
+	. venv/bin/activate && python mavsdk-app/src/demo_flight.py
+
+rover: ## Demo rover drive
+	. venv/bin/activate && python mavsdk-app/src/demo_rover.py
+
+telemetry: ## Print live telemetry
+	. venv/bin/activate && python mavsdk-app/src/telemetry_monitor.py
+
+app: ## Flask backend on http://localhost:5000
+	. venv/bin/activate && python mavsdk-app/src/app.py
+
+score: ## Run the scorer: make score TEAM=YourTeam
 	@test -n "$(TEAM)" || (echo "Usage: make score TEAM=YourTeam" && exit 1)
 	. venv/bin/activate && python challenge/scorer.py --team "$(TEAM)"
 
-# ── Run demos (third terminal) ───────────────────────────────
-
-fly:
-	. venv/bin/activate && python mavsdk-app/src/demo_flight.py
-
-rover:
-	. venv/bin/activate && python mavsdk-app/src/demo_rover.py
-
-telemetry:
-	. venv/bin/activate && python mavsdk-app/src/telemetry_monitor.py
-
-# ── Cleanup ──────────────────────────────────────────────────
-
-clean:
+clean-sim: ## Delete ArduPilot, the Gazebo plugin and the venv
 	rm -rf ardupilot ardupilot_gazebo venv
 	@echo "Cleaned. Run 'make install' to set up again."

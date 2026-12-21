@@ -3,7 +3,7 @@
 Demo: Drive a rover through a waypoint mission.
 
 Uses pymavlink over UDP multicast.
-Requires: ./launch_gz.sh (terminal 1), ./launch_sitl.sh rover (terminal 2).
+Requires: make gazebo (terminal 1), make sitl-rover (terminal 2).
 """
 
 import time

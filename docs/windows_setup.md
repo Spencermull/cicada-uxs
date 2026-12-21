@@ -26,20 +26,21 @@ In PowerShell:
 wsl --update
 ```
 
-## Step 3: Install the Hackathon Environment
+## Step 3: Install the Simulation Environment
 
 Open the **Ubuntu** app from the Start menu, then run:
 
 ```bash
-git clone https://github.com/Haxerus/voice-driven-uxs.git ~/uxs-hackathon
-cd ~/uxs-hackathon
-chmod +x install.sh launch_gz.sh launch_sitl.sh
-./install.sh
+git clone --recurse-submodules https://github.com/Spencermull/cicada-uxs.git ~/cicada-uxs
+cd ~/cicada-uxs
+make install
 ```
 
-This takes 15-20 minutes. It installs Gazebo Harmonic, ArduPilot SITL, the Gazebo plugin, and pymavlink.
+This takes 15-20 minutes. It installs Gazebo Harmonic, ArduPilot SITL, the Gazebo plugin, and the Python environment.
 
-If the install fails partway through, just run `./install.sh` again — it skips already-completed steps.
+Tip: clone into the WSL filesystem (`~/`), not `/mnt/c/...`. Builds and file access are much faster there.
+
+If the install fails partway through, just run `make install` again — it skips already-completed steps.
 
 ## Step 4: Run the Simulation
 
@@ -47,14 +48,13 @@ You need **three Ubuntu terminals**. To open multiple terminals, right-click the
 
 ```bash
 # Terminal 1 — Gazebo (3D world)
-cd ~/uxs-hackathon && ./launch_gz.sh
+cd ~/cicada-uxs && make gazebo     # or: make gazebo-headless (no 3D window, saves CPU)
 
 # Terminal 2 — ArduPilot SITL (flight controller)
-cd ~/uxs-hackathon && ./launch_sitl.sh
+cd ~/cicada-uxs && make sitl
 
 # Terminal 3 — Test flight
-cd ~/uxs-hackathon && source venv/bin/activate
-python mavsdk-app/src/demo_flight.py
+cd ~/cicada-uxs && make fly
 ```
 
 **Important:** Start Gazebo first. Wait until the 3D world is fully loaded (you see the compound). Then start SITL. Wait for `EKF3 IMU0 is using GPS` in the SITL terminal before running any Python scripts.
@@ -91,9 +91,9 @@ To fix "llvmpipe":
 
 Try running Gazebo directly to see the error:
 ```bash
-export GZ_SIM_RESOURCE_PATH="$HOME/uxs-hackathon/worlds:$HOME/uxs-hackathon/ardupilot_gazebo/models:$HOME/uxs-hackathon/ardupilot_gazebo/worlds"
-export GZ_SIM_SYSTEM_PLUGIN_PATH="$HOME/uxs-hackathon/ardupilot_gazebo/build"
-gz sim -v4 -r ~/uxs-hackathon/worlds/compound_ops.sdf
+export GZ_SIM_RESOURCE_PATH="$HOME/cicada-uxs/worlds:$HOME/cicada-uxs/ardupilot_gazebo/models:$HOME/cicada-uxs/ardupilot_gazebo/worlds"
+export GZ_SIM_SYSTEM_PLUGIN_PATH="$HOME/cicada-uxs/ardupilot_gazebo/build"
+gz sim -v4 -r ~/cicada-uxs/worlds/compound_ops.sdf
 ```
 
 ### SITL shows "Waiting for connection" forever
@@ -117,9 +117,9 @@ processors=4
 ```
 Then restart WSL: `wsl --shutdown`
 
-### install.sh fails
+### make install fails
 
 The most common issues:
-1. **Network problems** — install.sh downloads ~2-3 GB. Make sure you have a stable connection.
+1. **Network problems** — the installer downloads ~2-3 GB. Make sure you have a stable connection.
 2. **Disk space** — need ~15 GB free in the WSL2 filesystem.
-3. **Partial install** — just re-run `./install.sh`, it skips completed steps.
+3. **Partial install** — just re-run `make install`, it skips completed steps.

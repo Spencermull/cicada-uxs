@@ -4,22 +4,23 @@
 # Run launch_gz.sh FIRST in another terminal.
 #
 # Usage:
-#   ./launch_sitl.sh               # ArduCopter instance 0 (Alpha)
-#   ./launch_sitl.sh copter        # ArduCopter instance 0 (Alpha)
-#   ./launch_sitl.sh copter 1      # ArduCopter instance 1 (Bravo, ports 9012/9013)
-#   ./launch_sitl.sh rover         # ArduRover instance 0
+#   scripts/launch_sitl.sh               # ArduCopter instance 0 (Alpha)
+#   scripts/launch_sitl.sh copter        # ArduCopter instance 0 (Alpha)
+#   scripts/launch_sitl.sh copter 1      # ArduCopter instance 1 (Bravo, ports 9012/9013)
+#   scripts/launch_sitl.sh rover         # ArduRover instance 0
 #
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ARDUPILOT_DIR="${SCRIPT_DIR}/ardupilot"
-GZ_PLUGIN_DIR="${SCRIPT_DIR}/ardupilot_gazebo"
+# Scripts live in scripts/; every path is resolved from the repo root.
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ARDUPILOT_DIR="${REPO_ROOT}/ardupilot"
+GZ_PLUGIN_DIR="${REPO_ROOT}/ardupilot_gazebo"
 VEHICLE="${1:-copter}"
 INSTANCE="${2:-0}"
 
 # Set up Gazebo resource paths
 export GZ_VERSION=harmonic
-export GZ_SIM_RESOURCE_PATH="${SCRIPT_DIR}/worlds:${GZ_PLUGIN_DIR}/models:${GZ_PLUGIN_DIR}/worlds:${GZ_SIM_RESOURCE_PATH:-}"
+export GZ_SIM_RESOURCE_PATH="${REPO_ROOT}/worlds:${GZ_PLUGIN_DIR}/models:${GZ_PLUGIN_DIR}/worlds:${GZ_SIM_RESOURCE_PATH:-}"
 export GZ_SIM_SYSTEM_PLUGIN_PATH="${GZ_PLUGIN_DIR}/build:${GZ_SIM_SYSTEM_PLUGIN_PATH:-}"
 
 # Resolve vehicle type and frame
@@ -34,7 +35,7 @@ case "${VEHICLE}" in
         ;;
     *)
         echo "Unknown vehicle: ${VEHICLE}"
-        echo "Usage: ./launch_sitl.sh [copter|rover]"
+        echo "Usage: scripts/launch_sitl.sh [copter|rover]"
         exit 1
         ;;
 esac
@@ -43,7 +44,7 @@ esac
 SIM_VEHICLE="${ARDUPILOT_DIR}/Tools/autotest/sim_vehicle.py"
 if [ ! -f "${SIM_VEHICLE}" ]; then
     echo "ERROR: sim_vehicle.py not found at ${SIM_VEHICLE}"
-    echo "Run ./install.sh first."
+    echo "Run make install first."
     exit 1
 fi
 
