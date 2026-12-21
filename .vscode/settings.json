@@ -1,7 +1,14 @@
 {
     // Portable paths only: this file is shared through git.
-    "cmake.sourceDirectory": "${workspaceFolder}/cicada",
-    "cmake.buildDirectory": "${workspaceFolder}/build/cicada",
+
+    // cicada builds in WSL through make (Ctrl+Shift+B / the tasks), not through the
+    // CMake Tools extension: on Windows it would configure with the Windows compiler,
+    // fail the Linux-only check in cicada/CMakeLists.txt and overwrite the WSL build.
+    "cmake.configureOnOpen": false,
+    "cmake.configureOnEdit": false,
+    "cmake.automaticReconfigure": false,
+    "cmake.ignoreCMakeListsMissing": true,
+
     "C_Cpp.default.compileCommands": "${workspaceFolder}/build/cicada/compile_commands.json",
     "C_Cpp.default.cppStandard": "c++23",
     "files.eol": "\n",
