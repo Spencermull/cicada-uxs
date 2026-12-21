@@ -1,0 +1,213 @@
+{
+  "project": "cicada-uxs",
+  "created": "2026-12-21",
+  "repo": "https://github.com/Spencermull/cicada-uxs",
+  "local_path": "C:/Users/HP/OneDrive/Documents/C++/Projects/cicada-uxs",
+  "tasks": [
+    {
+      "id": "task-001",
+      "description": "Infrastructure analysis of the whole repo: setup scripts, build files, C++ module, Python backend, frontend",
+      "status": "done",
+      "priority": "high",
+      "completed_at": "2026-12-21",
+      "verified_by": "Findings reported to the user: broken paths after the reorganization, missing voice_input dependencies, frontend port/route mismatch, Winsock code vs the Linux simulator stack, no tests or CI"
+    },
+    {
+      "id": "task-002",
+      "description": "Design: recon-only voice flight autonomy; decisions D1-D15 and open questions Q1-Q5 in docs/DESIGN.md",
+      "status": "done",
+      "priority": "high",
+      "completed_at": "2026-12-21",
+      "verified_by": "Each decision taken with the user: recon only, pilot phraseology, Vosk grammar-first + Whisper fallback with confirmation, no LLM for now, push-to-talk, open-source offline stack, Linux/WSL2, Canadian conventions (feet AGL, metres horizontal), 400 ft ceiling, 'all units' abort only, contacts in reports, append queue with 'cancel route' override, operating area = compound + 50 m",
+      "files_changed": ["docs/DESIGN.md"]
+    },
+    {
+      "id": "task-003",
+      "description": "Repair the layout after the reorganization: setup scripts to scripts/ resolving paths from the repo root, Makefile rewritten, hackathon docs archived in docs/hackathon/, example_voice.py into voice_input/",
+      "status": "done",
+      "priority": "high",
+      "completed_at": "2026-12-21",
+      "verified_by": "bash -n on every script in WSL; worlds/compound_ops.sdf found from REPO_ROOT; make help lists every target. Full 'make install' NOT rerun (see task-009)",
+      "files_changed": [
+        "Makefile",
+        "scripts/install.sh",
+        "scripts/launch_gz.sh",
+        "scripts/launch_sitl.sh",
+        "scripts/setup_dev.sh",
+        "docs/hackathon/README.md",
+        "docs/hackathon/CHALLENGE_BRIEF.md",
+        "docs/windows_setup.md",
+        "voice_input/example_voice.py",
+        "mavsdk-app/src/demo_flight.py",
+        "mavsdk-app/src/demo_rover.py",
+        "mavsdk-app/src/demo_rover_perimeter.py"
+      ]
+    },
+    {
+      "id": "task-004",
+      "description": "Python dependencies: root requirements.txt including mavsdk-app and voice_input; libportaudio2 added to the installer",
+      "status": "done",
+      "priority": "high",
+      "completed_at": "2026-12-21",
+      "verified_by": "install.sh now installs the root requirements.txt (which pulls both sub-files). Not yet run end to end",
+      "files_changed": ["requirements.txt", "scripts/install.sh"]
+    },
+    {
+      "id": "task-005",
+      "description": "Repo config: .gitattributes forcing LF (CRLF broke scripts in WSL), .gitignore for Claude worktrees and shared VS Code files, portable .vscode/settings.json, VS Code tasks calling 'wsl make ...'",
+      "status": "done",
+      "priority": "high",
+      "completed_at": "2026-12-21",
+      "verified_by": "57 working files converted to LF, renormalize showed no content changes in the index; 'wsl -d Ubuntu-22.04 --cd <repo> make test' from PowerShell passes. Plain 'wsl' opens docker-desktop on this PC until the user runs 'wsl --set-default Ubuntu-22.04'",
+      "files_changed": [".gitattributes", ".gitignore", ".vscode/settings.json", ".vscode/tasks.json", ".vscode/extensions.json"]
+    },
+    {
+      "id": "task-006",
+      "description": "cicada sockets: POSIX UdpSocket in its own header replacing Winsock; joins the SITL multicast group 239.255.145.50; SO_REUSEADDR to share the port with pymavlink; move-only; cleanup on constructor failure; receive timeout",
+      "status": "done",
+      "priority": "high",
+      "completed_at": "2026-12-21",
+      "verified_by": "6 GoogleTest tests: unicast, multicast, timeout, shared port, invalid group, move. All pass; valgrind clean",
+      "files_changed": ["cicada/include/cicada/udp_socket.hpp", "cicada/include/cicada/mavlink_parser.hpp", "cicada/tests/test_udp_socket.cpp"]
+    },
+    {
+      "id": "task-007",
+      "description": "cicada parser: per-parser MAVLink framing buffers instead of the library's global channel; feed() for testing without a network; user's TODO for remaining message types kept",
+      "status": "done",
+      "priority": "high",
+      "completed_at": "2026-12-21",
+      "verified_by": "6 GoogleTest tests: one heartbeat, split across reads, several per read, garbage then resync, bad CRC, two parsers independent. All pass; valgrind clean",
+      "files_changed": ["cicada/include/cicada/mavlink_parser.hpp", "cicada/tests/test_mavlink_parser.cpp"]
+    },
+    {
+      "id": "task-008",
+      "description": "cicada build: CMake with submodule check, libzmq via pkg-config, nlohmann/json + GoogleTest via FetchContent, -Wall -Wextra -Wpedantic -Wshadow -Wconversion on our code only; header cleanup; make build / test / valgrind / run / clean",
+      "status": "done",
+      "priority": "high",
+      "completed_at": "2026-12-21",
+      "verified_by": "In Ubuntu-22.04 WSL (g++ 11.4, CMake 3.22): make rebuild with 0 warnings from project code; make test 12/12 passed; make valgrind 0 errors, all heap blocks freed",
+      "files_changed": [
+        "cicada/CMakeLists.txt",
+        "cicada/tests/CMakeLists.txt",
+        "cicada/src/main.cpp",
+        "cicada/include/cicada/telemetry_store.hpp",
+        "README.md"
+      ]
+    },
+    {
+      "id": "task-009",
+      "description": "Run 'make install' end to end in WSL2 with the new script locations (ArduPilot SITL, Gazebo Harmonic, venv), then make gazebo + make sitl + make fly",
+      "status": "pending",
+      "priority": "high",
+      "note": "Takes 15-20 min and needs sudo, so the user runs it"
+    },
+    {
+      "id": "task-010",
+      "description": "Decide whether cicada replaces pymavlink in drone_control.py (proposal: staged, telemetry first then commands, with a switch back to pymavlink) and define the ZeroMQ contract: socket types, ports, JSON schema",
+      "status": "pending",
+      "priority": "high"
+    },
+    {
+      "id": "task-011",
+      "description": "Instrument the current voice pipeline and record a latency baseline: timestamps at push-to-talk release, transcript, parse, validate, MAVLink send",
+      "status": "pending",
+      "priority": "high",
+      "note": "Every later optimization is compared against this"
+    },
+    {
+      "id": "task-012",
+      "description": "cicada: decode the remaining telemetry messages (HEARTBEAT, ATTITUDE, SYS_STATUS, GPS_RAW_INT) into VehicleStates",
+      "status": "pending",
+      "priority": "high",
+      "note": "VehicleStates holds a std::mutex, so it can't be copied: consider moving the mutex into the store and handing out copied snapshots"
+    },
+    {
+      "id": "task-013",
+      "description": "cicada: send path for commands, replying to each vehicle's address learned from its HEARTBEAT",
+      "status": "pending",
+      "priority": "high"
+    },
+    {
+      "id": "task-014",
+      "description": "cicada: geofence + ceiling enforcement; watch live position and command a hold before crossing the operating area (x -110..107, y -87..87) or 400 ft AGL (docs/DESIGN.md 4.1)",
+      "status": "pending",
+      "priority": "medium"
+    },
+    {
+      "id": "task-015",
+      "description": "Remove weapons features: fire_missile and missile/hellfire references in intent_parser.py, drone_control.py, app.py and the UI (decision D1)",
+      "status": "pending",
+      "priority": "medium"
+    },
+    {
+      "id": "task-016",
+      "description": "Voice: phraseology grammar from docs/DESIGN.md 3 (callsigns, digit-by-digit numbers, locations with aliases), Vosk as the primary recognizer constrained to it, grammar parser with a unit test per instruction",
+      "status": "pending",
+      "priority": "medium"
+    },
+    {
+      "id": "task-017",
+      "description": "Voice fallback: faster-whisper base.en int8, results always need read-back + 'affirm'; remove Groq, leaving the fallback interface for a possible local LLM later",
+      "status": "pending",
+      "priority": "medium"
+    },
+    {
+      "id": "task-018",
+      "description": "Spoken responses: read-back, 'say again', 'unable', 'on station', 'lost link, holding' (pyttsx3 now, Piper later)",
+      "status": "pending",
+      "priority": "medium"
+    },
+    {
+      "id": "task-019",
+      "description": "New recon instructions: orbit, recon, fly heading, RTB; queue rules (append, 'cancel route' clears, 'cancel route, ...' replaces, 'disregard' drops the last transmission)",
+      "status": "pending",
+      "priority": "medium",
+      "blocked_on": "Queue length limit not decided (proposal: 8 per vehicle)"
+    },
+    {
+      "id": "task-020",
+      "description": "Operating area in Python: polygon in challenge/config.py; destination + path checks in validator.py; raise the ceiling from 120 m to 122 m (400 ft)",
+      "status": "pending",
+      "priority": "medium"
+    },
+    {
+      "id": "task-021",
+      "description": "Frontend wiring: next.config.ts proxies to port 8000 but Flask runs on 5000; VoiceInput.tsx calls /api/voice but Flask has /api/listen; next 15 vs eslint-config-next 16.2.1",
+      "status": "pending",
+      "priority": "medium",
+      "blocked_on": "Decide the main UI: Flask static/ page or the Next.js app"
+    },
+    {
+      "id": "task-022",
+      "description": "GitHub Actions on an Ubuntu runner: make test + make valgrind, Python lint (ruff), frontend npm ci + lint + build",
+      "status": "pending",
+      "priority": "medium"
+    },
+    {
+      "id": "task-023",
+      "description": "Pin Python dependency versions (sub-files use >= ranges)",
+      "status": "pending",
+      "priority": "low"
+    },
+    {
+      "id": "task-024",
+      "description": "Python tests for intent_parser.py, validator.py, pathfinder.py",
+      "status": "pending",
+      "priority": "low"
+    },
+    {
+      "id": "task-025",
+      "description": "IDEA: move the repo out of OneDrive, ideally into the WSL filesystem (~/), for faster builds and no file locking from sync",
+      "status": "idea",
+      "priority": "low",
+      "added": "2026-12-21"
+    },
+    {
+      "id": "task-026",
+      "description": "IDEA: optional local LLM fallback (llama.cpp / Ollama, 1-3B model) behind the fallback interface, always confirmed; measure its latency on CPU",
+      "status": "idea",
+      "priority": "low",
+      "added": "2026-12-21"
+    }
+  ]
+}
