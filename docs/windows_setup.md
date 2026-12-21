@@ -38,7 +38,7 @@ make install
 
 This takes 15-20 minutes. It installs Gazebo Harmonic, ArduPilot SITL, the Gazebo plugin, and the Python environment.
 
-Tip: clone into the WSL filesystem (`~/`), not `/mnt/c/...`. Builds and file access are much faster there.
+ArduPilot, the Gazebo plugin and the Python venv are installed in `~/.cicada-uxs` inside WSL (several GB), not in the repo folder, so the repo can stay on a Windows drive or OneDrive. Set `CICADA_SIM_HOME` to use another location.
 
 If the install fails partway through, just run `make install` again — it skips already-completed steps.
 
@@ -91,9 +91,9 @@ To fix "llvmpipe":
 
 Try running Gazebo directly to see the error:
 ```bash
-export GZ_SIM_RESOURCE_PATH="$HOME/cicada-uxs/worlds:$HOME/cicada-uxs/ardupilot_gazebo/models:$HOME/cicada-uxs/ardupilot_gazebo/worlds"
-export GZ_SIM_SYSTEM_PLUGIN_PATH="$HOME/cicada-uxs/ardupilot_gazebo/build"
-gz sim -v4 -r ~/cicada-uxs/worlds/compound_ops.sdf
+export GZ_SIM_RESOURCE_PATH="$PWD/worlds:$HOME/.cicada-uxs/models:$HOME/.cicada-uxs/ardupilot_gazebo/models:$HOME/.cicada-uxs/ardupilot_gazebo/worlds"
+export GZ_SIM_SYSTEM_PLUGIN_PATH="$HOME/.cicada-uxs/ardupilot_gazebo/build"
+gz sim -v4 -r worlds/compound_ops.sdf     # from the repo folder
 ```
 
 ### SITL shows "Waiting for connection" forever

@@ -15,6 +15,13 @@ BUILD_TYPE  ?= Debug
 JOBS        ?= $(shell nproc)
 SUBMODULE_MARKER := $(CICADA_DIR)/third_party/mavlink/ardupilotmega/mavlink.h
 
+# ── Simulator install location ───────────────────────────────
+# ArduPilot, the Gazebo plugin and the venv live in the Linux filesystem, off OneDrive.
+# Must match SIM_HOME in scripts/*.sh.
+CICADA_SIM_HOME ?= $(HOME)/.cicada-uxs
+export CICADA_SIM_HOME
+VENV := . $(CICADA_SIM_HOME)/venv/bin/activate
+
 VALGRIND_FLAGS := --leak-check=full --show-leak-kinds=definite,indirect \
                   --track-origins=yes --error-exitcode=1
 
@@ -56,7 +63,7 @@ rebuild: clean build ## Clean, then build
 
 # ── Simulation setup ─────────────────────────────────────────
 
-install: ## Install ArduPilot SITL, Gazebo and the Python venv
+install: ## Install ArduPilot SITL, Gazebo and the venv (into ~/.cicada-uxs)
 	scripts/install.sh
 
 # ── Launch (each in its own terminal) ────────────────────────
@@ -79,21 +86,21 @@ sitl-rover: ## ArduRover SITL
 # ── Python apps (third terminal) ─────────────────────────────
 
 fly: ## Demo flight
-	. venv/bin/activate && python mavsdk-app/src/demo_flight.py
+	$(VENV) && python mavsdk-app/src/demo_flight.py
 
 rover: ## Demo rover drive
-	. venv/bin/activate && python mavsdk-app/src/demo_rover.py
+	$(VENV) && python mavsdk-app/src/demo_rover.py
 
 telemetry: ## Print live telemetry
-	. venv/bin/activate && python mavsdk-app/src/telemetry_monitor.py
+	$(VENV) && python mavsdk-app/src/telemetry_monitor.py
 
 app: ## Flask backend on http://localhost:5000
-	. venv/bin/activate && python mavsdk-app/src/app.py
+	$(VENV) && python mavsdk-app/src/app.py
 
 score: ## Run the scorer: make score TEAM=YourTeam
 	@test -n "$(TEAM)" || (echo "Usage: make score TEAM=YourTeam" && exit 1)
-	. venv/bin/activate && python challenge/scorer.py --team "$(TEAM)"
+	$(VENV) && python challenge/scorer.py --team "$(TEAM)"
 
 clean-sim: ## Delete ArduPilot, the Gazebo plugin and the venv
-	rm -rf ardupilot ardupilot_gazebo venv
+	rm -rf $(CICADA_SIM_HOME)/ardupilot $(CICADA_SIM_HOME)/ardupilot_gazebo $(CICADA_SIM_HOME)/venv
 	@echo "Cleaned. Run 'make install' to set up again."

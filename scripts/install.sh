@@ -16,11 +16,14 @@
 #
 set -euo pipefail
 
-# Scripts live in scripts/; every path is resolved from the repo root.
+# Scripts live in scripts/; source paths (worlds/, mavsdk-app/) resolve from the repo root.
+# Heavy build output (ArduPilot, Gazebo plugin, venv) goes in SIM_HOME inside the Linux
+# filesystem, so it stays off OneDrive and /mnt/c. Override with CICADA_SIM_HOME.
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ARDUPILOT_DIR="${REPO_ROOT}/ardupilot"
-GZ_PLUGIN_DIR="${REPO_ROOT}/ardupilot_gazebo"
-VENV_DIR="${REPO_ROOT}/venv"
+SIM_HOME="${CICADA_SIM_HOME:-${HOME}/.cicada-uxs}"
+ARDUPILOT_DIR="${SIM_HOME}/ardupilot"
+GZ_PLUGIN_DIR="${SIM_HOME}/ardupilot_gazebo"
+VENV_DIR="${SIM_HOME}/venv"
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -314,6 +317,9 @@ main() {
     OS=$(detect_os)
     info "OS: ${OS}$(is_wsl 2>/dev/null && echo ' (WSL2)' || true)"
 
+    mkdir -p "${SIM_HOME}"
+    info "Simulator install location: ${SIM_HOME}"
+
     case "$OS" in
         ubuntu)
             install_system_deps_ubuntu
@@ -327,6 +333,7 @@ main() {
 
     install_ardupilot
     install_ardupilot_gazebo_plugin
+    "${REPO_ROOT}/scripts/make_bravo_model.sh"
     setup_python_env
     configure_gazebo_paths
     verify_install
