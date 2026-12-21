@@ -11,16 +11,19 @@
 #
 set -euo pipefail
 
-# Scripts live in scripts/; every path is resolved from the repo root.
+# Scripts live in scripts/; source paths (worlds/, mavsdk-app/) resolve from the repo root.
+# Heavy build output (ArduPilot, Gazebo plugin, venv) goes in SIM_HOME inside the Linux
+# filesystem, so it stays off OneDrive and /mnt/c. Override with CICADA_SIM_HOME.
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ARDUPILOT_DIR="${REPO_ROOT}/ardupilot"
-GZ_PLUGIN_DIR="${REPO_ROOT}/ardupilot_gazebo"
+SIM_HOME="${CICADA_SIM_HOME:-${HOME}/.cicada-uxs}"
+ARDUPILOT_DIR="${SIM_HOME}/ardupilot"
+GZ_PLUGIN_DIR="${SIM_HOME}/ardupilot_gazebo"
 VEHICLE="${1:-copter}"
 INSTANCE="${2:-0}"
 
 # Set up Gazebo resource paths
 export GZ_VERSION=harmonic
-export GZ_SIM_RESOURCE_PATH="${REPO_ROOT}/worlds:${GZ_PLUGIN_DIR}/models:${GZ_PLUGIN_DIR}/worlds:${GZ_SIM_RESOURCE_PATH:-}"
+export GZ_SIM_RESOURCE_PATH="${REPO_ROOT}/worlds:${SIM_HOME}/models:${GZ_PLUGIN_DIR}/models:${GZ_PLUGIN_DIR}/worlds:${GZ_SIM_RESOURCE_PATH:-}"
 export GZ_SIM_SYSTEM_PLUGIN_PATH="${GZ_PLUGIN_DIR}/build:${GZ_SIM_SYSTEM_PLUGIN_PATH:-}"
 
 # Resolve vehicle type and frame

@@ -10,14 +10,20 @@
 #
 set -euo pipefail
 
-# Scripts live in scripts/; every path is resolved from the repo root.
+# Scripts live in scripts/; source paths (worlds/, mavsdk-app/) resolve from the repo root.
+# Heavy build output (ArduPilot, Gazebo plugin, venv) goes in SIM_HOME inside the Linux
+# filesystem, so it stays off OneDrive and /mnt/c. Override with CICADA_SIM_HOME.
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-GZ_PLUGIN_DIR="${REPO_ROOT}/ardupilot_gazebo"
+SIM_HOME="${CICADA_SIM_HOME:-${HOME}/.cicada-uxs}"
+GZ_PLUGIN_DIR="${SIM_HOME}/ardupilot_gazebo"
 WORLD="${1:-${REPO_ROOT}/worlds/compound_ops.sdf}"
 
 # Set up Gazebo resource paths
-export GZ_SIM_RESOURCE_PATH="${REPO_ROOT}/worlds:${GZ_PLUGIN_DIR}/models:${GZ_PLUGIN_DIR}/worlds:${GZ_SIM_RESOURCE_PATH:-}"
+export GZ_SIM_RESOURCE_PATH="${REPO_ROOT}/worlds:${SIM_HOME}/models:${GZ_PLUGIN_DIR}/models:${GZ_PLUGIN_DIR}/worlds:${GZ_SIM_RESOURCE_PATH:-}"
 export GZ_SIM_SYSTEM_PLUGIN_PATH="${GZ_PLUGIN_DIR}/build:${GZ_SIM_SYSTEM_PLUGIN_PATH:-}"
+
+# The compound world includes a second drone (Bravo); generate its model if needed
+"${REPO_ROOT}/scripts/make_bravo_model.sh"
 
 if [ ! -f "${WORLD}" ]; then
     echo "ERROR: World file not found: ${WORLD}"
