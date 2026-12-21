@@ -1,3 +1,5 @@
+> **Archived:** this is the original hackathon README, kept for reference. For current setup and commands, see the [root README](../../README.md).
+
 # Voice-Driven UxS Challenge
 
 Build a system that takes natural language commands and controls a drone in a simulated military compound. Parse commands, execute valid ones, reject unsafe ones, and report back.

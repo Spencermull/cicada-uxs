@@ -3,7 +3,7 @@
 Demo: Arm, take off, fly a square pattern, and land.
 
 Uses pymavlink over UDP multicast. Multiple scripts can connect simultaneously.
-Requires: ./launch_gz.sh (terminal 1), ./launch_sitl.sh (terminal 2).
+Requires: make gazebo (terminal 1), make sitl (terminal 2).
 """
 
 import time

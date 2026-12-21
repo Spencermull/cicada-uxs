@@ -9,17 +9,18 @@
 #   - macOS (Homebrew)
 #
 # Usage:
-#   chmod +x install.sh
-#   ./install.sh
+#   make install          (from the repo root)
+#   or: scripts/install.sh
 #
 # Safe to re-run — skips anything already installed.
 #
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ARDUPILOT_DIR="${SCRIPT_DIR}/ardupilot"
-GZ_PLUGIN_DIR="${SCRIPT_DIR}/ardupilot_gazebo"
-VENV_DIR="${SCRIPT_DIR}/venv"
+# Scripts live in scripts/; every path is resolved from the repo root.
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ARDUPILOT_DIR="${REPO_ROOT}/ardupilot"
+GZ_PLUGIN_DIR="${REPO_ROOT}/ardupilot_gazebo"
+VENV_DIR="${REPO_ROOT}/venv"
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -62,7 +63,9 @@ install_system_deps_ubuntu() {
         git curl wget lsb-release gnupg ca-certificates \
         python3 python3-pip python3-venv python3-dev \
         cmake build-essential pkg-config \
+        libportaudio2 \
         > /dev/null
+    # libportaudio2: needed by sounddevice (voice_input)
     info "System dependencies installed."
 }
 
@@ -142,7 +145,7 @@ install_ardupilot() {
     echo "    Building ArduRover SITL..."
     ./waf rover
 
-    cd "${SCRIPT_DIR}"
+    cd "${REPO_ROOT}"
     info "ArduPilot SITL built (arducopter + ardurover)."
 }
 
@@ -173,7 +176,7 @@ install_ardupilot_gazebo_plugin() {
     cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo
     make -j"$(nproc 2>/dev/null || sysctl -n hw.ncpu)"
 
-    cd "${SCRIPT_DIR}"
+    cd "${REPO_ROOT}"
     info "ardupilot_gazebo plugin built."
 }
 
@@ -189,7 +192,7 @@ setup_python_env() {
     # shellcheck disable=SC1091
     source "${VENV_DIR}/bin/activate"
     pip install --quiet --upgrade pip
-    pip install --quiet -r "${SCRIPT_DIR}/mavsdk-app/requirements.txt"
+    pip install --quiet -r "${REPO_ROOT}/requirements.txt"
     info "Python venv ready ($(python3 --version))."
 }
 
@@ -214,7 +217,7 @@ configure_gazebo_paths() {
         cat >> "${SHELL_RC}" << EOF
 
 ${MARKER}
-export GZ_SIM_RESOURCE_PATH="${SCRIPT_DIR}/worlds:\${GZ_SIM_RESOURCE_PATH:-}"
+export GZ_SIM_RESOURCE_PATH="${REPO_ROOT}/worlds:\${GZ_SIM_RESOURCE_PATH:-}"
 export GZ_SIM_SYSTEM_PLUGIN_PATH="${GZ_PLUGIN_DIR}/build:\${GZ_SIM_SYSTEM_PLUGIN_PATH:-}"
 export GZ_SIM_RESOURCE_PATH="${GZ_PLUGIN_DIR}/models:\${GZ_SIM_RESOURCE_PATH}"
 export GZ_SIM_RESOURCE_PATH="${GZ_PLUGIN_DIR}/worlds:\${GZ_SIM_RESOURCE_PATH}"
@@ -224,7 +227,7 @@ EOF
     fi
 
     # Also export for current session
-    export GZ_SIM_RESOURCE_PATH="${SCRIPT_DIR}/worlds:${GZ_SIM_RESOURCE_PATH:-}"
+    export GZ_SIM_RESOURCE_PATH="${REPO_ROOT}/worlds:${GZ_SIM_RESOURCE_PATH:-}"
     export GZ_SIM_SYSTEM_PLUGIN_PATH="${GZ_PLUGIN_DIR}/build:${GZ_SIM_SYSTEM_PLUGIN_PATH:-}"
     export GZ_SIM_RESOURCE_PATH="${GZ_PLUGIN_DIR}/models:${GZ_SIM_RESOURCE_PATH}"
     export GZ_SIM_RESOURCE_PATH="${GZ_PLUGIN_DIR}/worlds:${GZ_SIM_RESOURCE_PATH}"
@@ -273,7 +276,7 @@ verify_install() {
         error "pymavlink not importable"; PASS=false
     fi
 
-    if [ -f "${SCRIPT_DIR}/worlds/compound_ops.sdf" ]; then
+    if [ -f "${REPO_ROOT}/worlds/compound_ops.sdf" ]; then
         info "World            compound_ops.sdf"
     else
         error "Custom world not found"; PASS=false
@@ -287,16 +290,15 @@ verify_install() {
         echo ""
         echo "  Open two terminals, then:"
         echo ""
-        echo "  Terminal 1 (Gazebo):    ./launch_gz.sh"
-        echo "  Terminal 2 (ArduPilot): ./launch_sitl.sh"
+        echo "  Terminal 1 (Gazebo):    make gazebo"
+        echo "  Terminal 2 (ArduPilot): make sitl"
         echo ""
         echo "  Then in a third terminal:"
-        echo "    source venv/bin/activate"
-        echo "    python mavsdk-app/src/demo_flight.py"
+        echo "    make fly"
         echo ""
     else
         echo ""
-        error "Some checks failed. Review errors above and re-run ./install.sh"
+        error "Some checks failed. Review errors above and re-run make install"
         return 1
     fi
 }
