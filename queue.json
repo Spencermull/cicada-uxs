@@ -2,7 +2,7 @@
   "project": "cicada-uxs",
   "created": "2026-12-21",
   "repo": "https://github.com/Spencermull/cicada-uxs",
-  "local_path": "C:/Users/HP/OneDrive/Documents/C++/Projects/cicada-uxs",
+  "local_path": "/home/userspenc/cicada-uxs",
   "tasks": [
     {
       "id": "task-001",
@@ -226,10 +226,17 @@
     },
     {
       "id": "task-025",
-      "description": "IDEA: move the repo out of OneDrive, ideally into the WSL filesystem (~/), for faster builds and no file locking from sync",
-      "status": "idea",
+      "description": "Move the working copy out of OneDrive into the WSL filesystem (~/cicada-uxs) for faster builds and no file locking from sync",
+      "status": "done",
       "priority": "low",
-      "added": "2026-12-21"
+      "completed_at": "2026-12-21",
+      "verified_by": "Cloned from GitHub with submodules into /home/userspenc/cicada-uxs at dfc7de2; make test 12/12 there (0.10 s vs 0.29 s on /mnt/c). Paths in queue.json, status.md, HANDOFF.md and README.md updated",
+      "files_changed": [
+        "queue.json",
+        "status.md",
+        "HANDOFF.md",
+        "README.md"
+      ]
     },
     {
       "id": "task-026",

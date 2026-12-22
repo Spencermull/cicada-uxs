@@ -22,9 +22,11 @@ Linux. On Windows, everything runs inside **WSL2** (Ubuntu 22.04): see [docs/win
 
 ## Getting started
 
+In Ubuntu (WSL2), clone into the Linux filesystem, not `/mnt/c`, which is much slower:
+
 ```bash
-git clone --recurse-submodules https://github.com/Spencermull/cicada-uxs.git
-cd cicada-uxs
+git clone --recurse-submodules https://github.com/Spencermull/cicada-uxs.git ~/cicada-uxs
+cd ~/cicada-uxs
 make help        # list every command
 ```
 
@@ -41,23 +43,16 @@ make clean       # delete build/cicada
 
 Options: `make build BUILD_TYPE=Release`, `make build BUILD_DIR=/some/other/dir`.
 
-### Working from Windows VS Code
+### VS Code (WSL)
 
-The tasks call plain `wsl`, which opens your **default** WSL distro. Make sure that's Ubuntu (Docker Desktop can take over as default):
-
-```powershell
-wsl -l -v                          # the default is marked *
-wsl --set-default Ubuntu-22.04
-```
-
-Open the repo folder in VS Code as usual. The tasks in `.vscode/tasks.json` run each make target inside WSL2:
+From Ubuntu, run `code ~/cicada-uxs`, or in VS Code use *WSL: Open Folder in WSL*. Install the recommended C/C++ and CMake Tools extensions in WSL when prompted.
 
 - **Ctrl+Shift+B**: build
 - **Terminal → Run Task…**: test, valgrind, run, clean, install build deps
 
-From any Windows terminal you can also run `wsl make test` in the repo folder.
+IntelliSense reads `build/cicada/compile_commands.json`, so build once to get Linux headers such as `<sys/socket.h>` resolved.
 
-For full C++ IntelliSense (Linux headers such as `<sys/socket.h>`), use the recommended **WSL** extension and choose *Reopen Folder in WSL*; the same tasks work there.
+**Repo on a Windows drive instead?** The same tasks work from Windows VS Code: each one calls `wsl make <target>`. Plain `wsl` opens your default distro, so make that Ubuntu (`wsl --set-default Ubuntu-22.04`). Builds through `/mnt/c` are slower, and IntelliSense can't see Linux headers.
 
 ### Run the simulation
 
@@ -70,7 +65,7 @@ make fly         # terminal 3: demo flight (retries arming until ArduPilot's pre
 make app         # or: the backend on http://localhost:5000
 ```
 
-The heavy simulator files (ArduPilot, the Gazebo plugin, the venv; several GB) live in `~/.cicada-uxs` inside WSL, not in the repo folder, so the repo can stay on a Windows drive or OneDrive. Override with `CICADA_SIM_HOME=/some/path`. The second drone's model (Bravo) is generated there from the installed Alpha model by `scripts/make_bravo_model.sh`.
+The heavy simulator files (ArduPilot, the Gazebo plugin, the venv; several GB) live in `~/.cicada-uxs` inside WSL, separate from the repo folder (which also lets a repo on a Windows drive work). Override with `CICADA_SIM_HOME=/some/path`. The second drone's model (Bravo) is generated there from the installed Alpha model by `scripts/make_bravo_model.sh`.
 
 ## Configuration
 

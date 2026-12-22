@@ -1,7 +1,7 @@
 # cicada-uxs Status
 
 Voice-controlled flight autonomy for small drones flying recon missions in simulation (ArduPilot SITL + Gazebo Harmonic). Started as a hackathon entry; being developed into a low-latency, safety-focused system with a C++ vehicle link (`cicada/`).
-Code: `C:\Users\HP\OneDrive\Documents\C++\Projects\cicada-uxs` · Repo: https://github.com/Spencermull/cicada-uxs · Task list: `queue.json` · Design: `docs/DESIGN.md`
+Code: `~/cicada-uxs` in WSL Ubuntu-22.04 (`/home/userspenc/cicada-uxs`; from Windows `\\wsl.localhost\Ubuntu-22.04\home\userspenc\cicada-uxs`) · Repo: https://github.com/Spencermull/cicada-uxs · Task list: `queue.json` · Design: `docs/DESIGN.md`
 
 ## Build & run
 Linux only; on Windows everything runs in WSL2 (Ubuntu 22.04). From the repo root:
@@ -12,8 +12,8 @@ make test        # GoogleTest via ctest
 make valgrind    # tests under valgrind memcheck
 make help        # every target, including the simulator ones
 ```
-From Windows: `wsl make test`, or the VS Code tasks (Ctrl+Shift+B builds). Plain `wsl` must open Ubuntu: `wsl --set-default Ubuntu-22.04`.
-Simulator: `make install` once (installs into `~/.cicada-uxs`, off OneDrive), then `make gazebo` (or `make gazebo-headless`), `make sitl`, `make fly` / `make app` in three terminals.
+VS Code: `code ~/cicada-uxs` from Ubuntu; Ctrl+Shift+B builds, Terminal → Run Task for test / valgrind / run / clean.
+Simulator: `make install` once (installs into `~/.cicada-uxs`, separate from the repo), then `make gazebo` (or `make gazebo-headless`), `make sitl`, `make fly` / `make app` in three terminals.
 
 ## Design (agreed 2026-12-21)
 Full write-up with reasons: `docs/DESIGN.md`. In short:
@@ -62,7 +62,7 @@ See `queue.json` for details. Next up:
 - MAVLink headers are included as SYSTEM includes, so their warnings don't hide ours.
 - Each `MavLinkParser` has its own framing buffers (`mavlink_frame_char_buffer`), so parsers for different vehicles or tests never share state.
 - `UdpSocket` uses `SO_REUSEADDR`: cicada and the pymavlink scripts can listen on port 14550 at the same time.
-- Builds on the OneDrive path work but are slower than in the WSL filesystem.
+- The working copy is in the WSL filesystem (`~/cicada-uxs`) since 2026-12-21; building from `/mnt/c` also works but is much slower.
 
 ## Known risks & incomplete logic (2026-12-21)
 - `VehicleStates` contains a `std::mutex`, so it can't be copied or moved; snapshots need a different design (task-012).
@@ -85,3 +85,4 @@ See `queue.json` for details. Next up:
 | 2026-12-21 | Build with make + CMake in WSL2, GoogleTest via FetchContent, valgrind memcheck; VS Code tasks call `wsl make` |
 | 2026-12-21 | Task tracking in `queue.json` + `status.md` + `HANDOFF.md`, same format as Battle_sim |
 | 2026-12-21 | Simulator build output (ArduPilot, Gazebo plugin, venv) lives in `~/.cicada-uxs` in the WSL filesystem, not the repo; Bravo's model is generated from Alpha's |
+| 2026-12-21 | Working copy moved from OneDrive to `~/cicada-uxs` in WSL; development in WSL VS Code |
