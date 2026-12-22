@@ -43,7 +43,7 @@ ArduPilot SITL ──MAVLink/UDP multicast──► cicada ──ZeroMQ (JSON)�
 | Infrastructure analysis | Complete | 2026-12-21 |
 | Design decisions D1–D15 | Complete | 2026-12-21 |
 | Repo layout repair (scripts/, Makefile, docs) | Complete | 2026-12-21 |
-| Simulator in `~/.cicada-uxs`, demo flight end to end (task-009) | Complete (headless; libportaudio2 still missing, task-027) | 2026-12-21 |
+| Simulator in `~/.cicada-uxs`, demo flight end to end (task-009) | Complete (headless) | 2026-12-21 |
 | cicada: POSIX sockets, parser, CMake, GoogleTest, valgrind | Complete (12/12 tests, 0 warnings, valgrind clean) | 2026-12-21 |
 | Latency baseline (task-011) | Pending | — |
 | cicada: telemetry decode, send path, geofence (task-012..014) | Pending | — |
@@ -53,7 +53,7 @@ ArduPilot SITL ──MAVLink/UDP multicast──► cicada ──ZeroMQ (JSON)�
 
 ## Remaining Tasks
 See `queue.json` for details. Next up:
-1. task-027: `sudo apt install libportaudio2` in WSL; task-028: fix the backend's arming hang.
+1. task-028: fix the backend's arming hang.
 2. task-011: latency baseline.
 3. task-010: decide the pymavlink replacement plan and the ZeroMQ contract.
 4. task-012 / task-013: cicada telemetry decode and send path.
@@ -67,7 +67,6 @@ See `queue.json` for details. Next up:
 ## Known risks & incomplete logic (2026-12-21)
 - `VehicleStates` contains a `std::mutex`, so it can't be copied or moved; snapshots need a different design (task-012).
 - cicada can't send yet: the socket only receives (task-013).
-- `libportaudio2` isn't installed in WSL yet, so `voice_input` and `make app` fail to import (task-027).
 - The backend's `takeoff()` hangs, holding its lock, if arming is refused (task-028).
 - Plain C++ IntelliSense in Windows VS Code can't see Linux headers; use the WSL extension for clean IntelliSense.
 - The frontend can't reach the backend until task-021.

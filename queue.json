@@ -248,10 +248,11 @@
     {
       "id": "task-027",
       "description": "Install libportaudio2 in WSL (sudo apt install libportaudio2, or rerun make install): sounddevice fails with 'PortAudio library not found', so voice_input and make app fail to import",
-      "status": "pending",
+      "status": "done",
       "priority": "high",
-      "note": "Needs the user's sudo password",
-      "added": "2026-12-21"
+      "added": "2026-12-21",
+      "completed_at": "2026-12-21",
+      "verified_by": "apt-get install libportaudio2 (19.6.0-1.1) in Ubuntu-22.04; in the venv, sounddevice imports (PortAudio V19.6.0) and voice_input imports"
     },
     {
       "id": "task-028",

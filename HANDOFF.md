@@ -39,11 +39,11 @@ The old Windows copy in OneDrive is no longer used.
   CMake with FetchContent, 12 GoogleTest tests, valgrind target; split into `include/` declarations and `src/` implementations.
 - Simulator build output lives in `~/.cicada-uxs`; the Bravo model is generated; the demo flight works end to end.
 
-**Not done yet:** libportaudio2 (task-027), backend arming hang (task-028), latency baseline (task-011), cicada telemetry decode, send path
+**Not done yet:** backend arming hang (task-028), latency baseline (task-011), cicada telemetry decode, send path
 and geofence (task-012..014), voice redesign (task-015..019), frontend wiring (task-021), CI (task-022).
 
 ## Next
-1. task-027 / task-028: libportaudio2, then fix the backend's arming hang.
+1. task-028: fix the backend's arming hang.
 2. task-011: latency baseline before any optimization.
 3. task-010: decide the pymavlink replacement plan and ZeroMQ contract, then task-012 / task-013.
 
